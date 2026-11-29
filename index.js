@@ -63,9 +63,9 @@ const CONFIG = {
     .sort((a, b) => a - b),
 
   // Number of seconds the online player count must stay >= first threshold before sending the initial ping (avoids quick join/leave spam)
-  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 60) * 1000,
+  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 30) * 1000,
   // Number of seconds the online player count must stay < first threshold before ending crowd mode & posting the peak summary
-  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 120) * 1000,
+  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 300) * 1000,
   
   
   ignoredNicks: new Set(
@@ -366,7 +366,7 @@ async function notifyCrowdThreshold(threshold, currentCount) {
       {
         title: `${threshold} or more players are online!`,
         color: 0xFFFFFF,
-        description: `There are currently **${currentCount}** players on PlayFive — go and check it out!\n-# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
+        description: `There are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
@@ -384,10 +384,10 @@ async function notifyCrowdEnded(peakOnline, currentCount) {
     roleId: '', // No ping when activity dies down
     embeds: [
       {
-        title: 'PlayFive is quiet again',
+        title: 'PlayFive is quiet again!',
         color: 1,
         // currentCount
-        description: `Online players count dropped below ${minThreshold}.\n-# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n \n-# [Join Gameroom](${hernaLink})`,
+        description: `Online players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
