@@ -41,7 +41,7 @@ const CONFIG = {
   
 
   // Solo waiting table monitor settings
-  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 40) * 1000, // 30s -> first (non-ping) notice
+  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 40) * 1000, // 40s -> first (non-ping) notice
   pingMessageTimeDelayIncrementMs:
     Number(process.env.PING_MESSAGE_TIME_DELAY_INCREMENT || 210) * 1000, // 210s after first notice -> ping notice
   tableUserCooldownMs: Number(process.env.TABLE_COOLDOWN_SECONDS || 900) * 1000, // 15m per nick (triggered by first notice)
@@ -61,12 +61,12 @@ const CONFIG = {
     .map((n) => parseInt(n.trim(), 10))
     .filter((n) => !Number.isNaN(n) && n > 0)
     .sort((a, b) => a - b),
-  // Seconds count must stay >= first threshold before sending the initial ping (avoids quick join/leave spam)
-  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 15) * 1000,
-  // Seconds count must stay < first threshold before ending crowd mode & posting the peak summary
-  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 60) * 1000,
 
-
+  // Number of seconds the online player count must stay >= first threshold before sending the initial ping (avoids quick join/leave spam)
+  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 60) * 1000,
+  // Number of seconds the online player count must stay < first threshold before ending crowd mode & posting the peak summary
+  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 120) * 1000,
+  
   
   ignoredNicks: new Set(
     (process.env.IGNORED_NICKS || 'xobot')
@@ -364,9 +364,9 @@ async function notifyCrowdThreshold(threshold, currentCount) {
     roleId: CONFIG.crowdPingRoleId,
     embeds: [
       {
-        title: `${threshold} or more players are active!`,
+        title: `${threshold} or more players are online!`,
         color: 0xf1c40f,
-        description: `There are currently **${currentCount}** players online in Herna — go and check it out!\n⠀\n-# Table seat alerts are paused while Herna is busy.\n-# [Join Gameroom](${hernaLink})`,
+        description: `There are currently **${currentCount}** players on PlayFive — go and check it out!\n-# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
@@ -384,9 +384,10 @@ async function notifyCrowdEnded(peakOnline, currentCount) {
     roleId: '', // No ping when activity dies down
     embeds: [
       {
-        title: 'Herna has quieted down',
+        title: 'PlayFive is quiet again',
         color: 0x95a5a6,
-        description: `Online count dropped below **${minThreshold}** (currently **${currentCount}**).\n- **PEAK ONLINE:**⠀ **${peakOnline}** players at the same time\n⠀\n-# Solo table seat tracking is now active again.\n-# [Join Gameroom](${hernaLink})`,
+        // currentCount
+        description: `Online players count dropped below ${minThreshold}.\n-# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
