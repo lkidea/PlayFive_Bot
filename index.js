@@ -1237,8 +1237,10 @@ function runXmppSession(pepa) {
 
         const resource = getResource(from);
 
-        if (type === 'error' && !joined) {
-          fail(`MUC join error from ${from}: ${JSON.stringify(pres.error || '')}`);
+        if (type === 'error') {
+          if (!joined) {
+            fail(`MUC join error from ${from}: ${JSON.stringify(pres.error || '')}`);
+          }
           return;
         }
 
@@ -1251,9 +1253,26 @@ function runXmppSession(pepa) {
             fail('Bot account disconnected from Herna (duplicate login or server restart).');
             return;
           }
+          if (resource) {
+            state.onlinePlayers.delete(resource.toLowerCase());
+          }
           removePlayerFromAllTables(resource);
           return;
         }
+
+        // Track every available user in the room (initial roster before `110` + live joins)
+        if (resource && resource !== refNick) {
+          state.onlinePlayers.add(resource.toLowerCase());
+          // Capture exact peak immediately even if someone joins & leaves between 7s ticks
+          if (joined && (state.crowd.active || state.crowd.aboveSince !== null)) {
+            const liveCount = getActiveOnlineCount();
+            if (liveCount > state.crowd.peakOnline) {
+              state.crowd.peakOnline = liveCount;
+            }
+          }
+        }
+
+
 
         if (!joined) {
           const xList = Array.isArray(pres.x) ? pres.x : [];
@@ -1278,6 +1297,13 @@ function runXmppSession(pepa) {
             state.connectedAt = Date.now();
             state.nextRetryAt = null;
             state.lastError = null;
+
+            // Reset stale crowd state silently if Playfive/bot was offline for >10 minutes
+            if (state.disconnectedAt !== null && Date.now() - state.disconnectedAt > 10 * 60_000) {
+              resetCrowdState();
+            }
+            state.disconnectedAt = null;
+            
 
             // Only reset backoff after staying stably online for 60s (prevents rapid flap loops)
             stabilityTimer = setTimeout(() => {
@@ -1309,12 +1335,22 @@ function runXmppSession(pepa) {
               } catch {}
             }, 45_000);
 
-            // Evaluate solo waiting timers every 7s
-            tableCheckTimer = setInterval(() => {
-              evaluateWaitingTables().catch((err) =>
-                console.error('[TABLE] Evaluation error:', err.message)
-              );
+            // Run an initial crowd check right after the full room roster has loaded
+            evaluateOnlineCrowd().catch((err) =>
+              console.error('[CROWD] Initial evaluation error:', err.message)
+            );
+
+            // Evaluate online crowd thresholds & solo waiting timers every 7s
+            tableCheckTimer = setInterval(async () => {
+              try {
+                await evaluateOnlineCrowd();
+                await evaluateWaitingTables();
+              } catch (err) {
+                console.error('[MONITOR] Evaluation error:', err.message);
+              }
             }, 7000);
+
+            
           }
         }
         return;
@@ -1442,6 +1478,7 @@ async function mainLoop() {
     try {
       state.tables.clear();
       state.waitingSolo.clear();
+      state.onlinePlayers.clear();
 
       const pepa = await loginAndFetchSession();
       await runXmppSession(pepa);
@@ -1453,6 +1490,11 @@ async function mainLoop() {
       state.nick = null;
       state.tables.clear();
       state.waitingSolo.clear();
+      state.onlinePlayers.clear();
+      if (state.disconnectedAt === null) {
+        state.disconnectedAt = Date.now();
+      }
+      
       state.lastError = err.message;
 
       const schedule = CONFIG.reconnectBackoffMinutes;
