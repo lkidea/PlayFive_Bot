@@ -277,6 +277,13 @@ async function sendDiscordWebhook(url, { content = '', embeds = [], roleId = '' 
   return false;
 }
 
+
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
 async function notifyChatTrigger(nick, text) {
   const hernaLink = `${state.activeOrigin}/cz/herna`;
   const pragueTime = new Date().toLocaleTimeString('cs-CZ', {
@@ -364,9 +371,8 @@ async function notifyCrowdThreshold(threshold, currentCount) {
     roleId: CONFIG.crowdPingRoleId,
     embeds: [
       {
-        title: `${threshold} or more players are online!`,
         color: 0xFFFFFF,
-        description: `There are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
+        description: `# ${threshold} or more players online!\n⠀\nThere are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
@@ -384,10 +390,9 @@ async function notifyCrowdEnded(peakOnline, currentCount) {
     roleId: '', // No ping when activity dies down
     embeds: [
       {
-        title: 'PlayFive is quiet again!',
         color: 1,
         // currentCount
-        description: `Online players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+        description: `# PlayFive is quiet again!\n⠀\nOnline players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
