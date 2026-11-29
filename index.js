@@ -56,7 +56,7 @@ const CONFIG = {
     (process.env.DISCORD_CROWD_PING_ROLE_ID || '').trim() ||
     (process.env.DISCORD_TABLE_PING_ROLE_ID || '1573748305492574382').trim(),
   // First value turns off table tracking & triggers the initial ping; higher values send escalated pings
-  crowdThresholds: (process.env.CROWD_THRESHOLDS || '7,15,20,30')
+  crowdThresholds: (process.env.CROWD_THRESHOLDS || '6,15,20,30')
     .split(',')
     .map((n) => parseInt(n.trim(), 10))
     .filter((n) => !Number.isNaN(n) && n > 0)
@@ -687,11 +687,131 @@ function isIgnoredNick(nick) {
   return CONFIG.ignoredNicks.has(lower) || lower.startsWith('xobot');
 }
 
+function resetCrowdState() {
+  state.crowd.active = false;
+  state.crowd.aboveSince = null;
+  state.crowd.belowSince = null;
+  state.crowd.highestNotifiedThreshold = 0;
+  state.crowd.peakOnline = 0;
+}
+
+function getHighestReachedThreshold(count) {
+  let highest = 0;
+  for (const t of CONFIG.crowdThresholds) {
+    if (count >= t) highest = t;
+  }
+  return highest;
+}
+
+function getActiveOnlineCount() {
+  const myNickLower = (state.nick || CONFIG.username).toLowerCase();
+  let count = 0;
+
+  for (const nickLower of state.onlinePlayers) {
+    if (nickLower === 'referee') continue;
+    if (nickLower === myNickLower) continue;
+    if (isIgnoredNick(nickLower)) continue;
+    count += 1;
+  }
+  return count;
+}
+
+async function evaluateOnlineCrowd() {
+  if (state.status !== 'ONLINE' || evaluatingCrowd) return;
+  evaluatingCrowd = true;
+
+  try {
+    const now = Date.now();
+    const minThreshold = CONFIG.crowdThresholds[0];
+    const count = getActiveOnlineCount();
+
+    if (count >= minThreshold) {
+      // Cancel any pending end-of-wave countdown
+      state.crowd.belowSince = null;
+
+      if (count > state.crowd.peakOnline) {
+        state.crowd.peakOnline = count;
+      }
+
+      if (!state.crowd.active) {
+        if (state.crowd.aboveSince === null) {
+          state.crowd.aboveSince = now;
+          console.log(
+            `[CROWD] Online count reached ${count} (>= ${minThreshold}); waiting ${Math.round(CONFIG.crowdStartDelayMs / 1000)}s to confirm...`
+          );
+        }
+
+        if (now - state.crowd.aboveSince < CONFIG.crowdStartDelayMs) {
+          return;
+        }
+
+        // Confirm busy mode and send one ping for the highest milestone currently reached
+        const reached = getHighestReachedThreshold(count) || minThreshold;
+        state.crowd.active = true;
+        state.crowd.highestNotifiedThreshold = reached;
+        state.waitingSolo.clear();
+
+        await notifyCrowdThreshold(reached, count);
+        return;
+      }
+
+      // Already in busy mode: check if a higher milestone (15, 20, 30) has been reached
+      const reached = getHighestReachedThreshold(count);
+      if (reached > state.crowd.highestNotifiedThreshold) {
+        state.crowd.highestNotifiedThreshold = reached;
+        await notifyCrowdThreshold(reached, count);
+      }
+      return;
+    }
+
+    // Count is below minThreshold (< 7)
+    state.crowd.aboveSince = null;
+
+    if (!state.crowd.active) {
+      state.crowd.peakOnline = 0;
+      return;
+    }
+
+    if (state.crowd.belowSince === null) {
+      state.crowd.belowSince = now;
+      console.log(
+        `[CROWD] Online count fell to ${count} (< ${minThreshold}); waiting ${Math.round(CONFIG.crowdEndGraceMs / 1000)}s grace period...`
+      );
+      return;
+    }
+
+    if (now - state.crowd.belowSince >= CONFIG.crowdEndGraceMs) {
+      const peak = state.crowd.peakOnline;
+      resetCrowdState();
+      await notifyCrowdEnded(peak, count);
+    }
+  } finally {
+    evaluatingCrowd = false;
+  }
+}
+
+
 async function evaluateWaitingTables() {
   if (state.status !== 'ONLINE' || evaluatingTables) return;
   evaluatingTables = true;
 
   try {
+
+    const onlineCount = getActiveOnlineCount();
+    if (state.crowd.active) {
+      if (state.waitingSolo.size > 0) {
+        console.log(
+          `[TABLE] Table tracking paused (${onlineCount} players online); clearing ${state.waitingSolo.size} tracked solo seat(s).`
+        );
+        state.waitingSolo.clear();
+      }
+      return;
+    }
+    if (onlineCount >= CONFIG.crowdThresholds[0]) {
+      // Hold table alerts during the brief crowd confirmation window without wiping existing timers
+      return;
+    }
+
     const now = Date.now();
     const bruteWindowMs = CONFIG.tableUserCooldownMs * 4;
     const activeSoloKeys = new Set();
