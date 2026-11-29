@@ -296,7 +296,7 @@ async function notifyChatTrigger(nick, text) {
         //pragueTime
         title: 'Somebody wants you to wake up!',
         description: `- **WHO:**⠀ ${safeNick}\n- **MESSAGE:**⠀ ${safeText}\n⠀\n-# [Join Gameroom](${hernaLink})`,
-        color: 1,
+        color: 0xE50000,
       },
     ],
   });
@@ -315,7 +315,7 @@ async function notifyEarlyWaitingTable(table, waitedSeconds) {
     embeds: [
       {
         title: 'Somebody is waiting!',
-        color: 0xa10256,
+        color: 0x1500E5,
         description: `- **WHO:**⠀ ${escapeDiscordMd(table.soloNick)}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
       },
     ],
@@ -338,7 +338,7 @@ async function notifyWaitingTable(table, waitedSeconds) {
       {
         title: 'Somebody is waiting desperately!',
         // ${table.id}
-        color: 16777215,
+        color: 0x0C0087,
         description: `- **WHO:**⠀ ${escapeDiscordMd(table.soloNick)}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         /*fields: [
           { name: 'Nick: ', value: `****`, inline: true },
@@ -365,7 +365,7 @@ async function notifyCrowdThreshold(threshold, currentCount) {
     embeds: [
       {
         title: `${threshold} or more players are online!`,
-        color: 0xf1c40f,
+        color: 0xFFFFFF,
         description: `There are currently **${currentCount}** players on PlayFive — go and check it out!\n-# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
@@ -385,7 +385,7 @@ async function notifyCrowdEnded(peakOnline, currentCount) {
     embeds: [
       {
         title: 'PlayFive is quiet again',
-        color: 0x95a5a6,
+        color: 1,
         // currentCount
         description: `Online players count dropped below ${minThreshold}.\n-# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n \n-# [Join Gameroom](${hernaLink})`,
       },
