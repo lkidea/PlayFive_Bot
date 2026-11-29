@@ -392,7 +392,7 @@ async function notifyCrowdEnded(peakOnline, currentCount) {
       {
         color: 1,
         // currentCount
-        description: `# PlayFive is quiet again!\n⠀\nOnline players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n- **MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+        description: `# PlayFive is quiet again!\n⠀\nOnline players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n**MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
       },
     ],
   });
