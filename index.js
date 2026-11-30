@@ -41,7 +41,7 @@ const CONFIG = {
   
 
   // Solo waiting table monitor settings
-  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 40) * 1000, // 40s -> first (non-ping) notice
+  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 50) * 1000, // 40s -> first (non-ping) notice
   pingMessageTimeDelayIncrementMs:
     Number(process.env.PING_MESSAGE_TIME_DELAY_INCREMENT || 210) * 1000, // 210s after first notice -> ping notice
   tableUserCooldownMs: Number(process.env.TABLE_COOLDOWN_SECONDS || 900) * 1000, // 15m per nick (triggered by first notice)
@@ -56,14 +56,14 @@ const CONFIG = {
     (process.env.DISCORD_CROWD_PING_ROLE_ID || '').trim() ||
     (process.env.DISCORD_TABLE_PING_ROLE_ID || '1573748305492574382').trim(),
   // First value turns off table tracking & triggers the initial ping; higher values send escalated pings
-  crowdThresholds: (process.env.CROWD_THRESHOLDS || '6,15,20,30')
+  crowdThresholds: (process.env.CROWD_THRESHOLDS || '9,20,30,40')
     .split(',')
     .map((n) => parseInt(n.trim(), 10))
     .filter((n) => !Number.isNaN(n) && n > 0)
     .sort((a, b) => a - b),
 
   // Number of seconds the online player count must stay >= first threshold before sending the initial ping (avoids quick join/leave spam)
-  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 30) * 1000,
+  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 120) * 1000, //když dám moc velký, lidi začnou zakládat stoly dřív, než se to zapne
   // Number of seconds the online player count must stay < first threshold before ending crowd mode & posting the peak summary
   crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 300) * 1000,
   
