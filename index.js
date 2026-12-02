@@ -297,7 +297,7 @@ async function notifyChatTrigger(nick, text) {
 
   console.log(`[ALERT:CHAT] ${nick}: ${text}`);
   await sendDiscordWebhook(CONFIG.webhookChat, {
-    roleId: ''//CONFIG.chatPingRoleId,
+    roleId: '',//CONFIG.chatPingRoleId,
     embeds: [
       {
         //pragueTime
