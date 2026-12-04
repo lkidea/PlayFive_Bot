@@ -20,11 +20,11 @@ export function createTableNotifiers({
       case 11: // Piškvorky - klasika
         return 'klasika';
       case 12: // Piškvorky - swap2
-      case 21: // Renju - swap2 (move this line under case 22/23 if you want it with Soosyrv & Taraguchi)
-        return 'swap2';
+        return 'gomoku';
       case 22: // Renju - Soosyrv-8
       case 23: // Renju - Taraguchi
-        return 'soosyrv_taraguchi';
+      case 21: // Renju - swap2
+        return 'renju';
       case 41: // Teaching
         return 'teaching';
       default:
@@ -108,11 +108,11 @@ export function createTableNotifiers({
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////
-  // 2. SWAP2 (gameType 12, 21)
+  // 2. GOMOKU (gameType 12)
   ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // --- SWAP2 | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
-  async function swap2_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- GOMOKU | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
+  async function gomoku_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -125,8 +125,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SWAP2 | NOT GUEST (Registered) | SECOND NOTIF (2nd / Ping) ---
-  async function swap2_registered_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- GOMOKU | NOT GUEST (Registered) | SECOND NOTIF (2nd / Ping) ---
+  async function gomoku_registered_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -139,8 +139,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SWAP2 | GUEST | EARLY NOTIF (1st) ---
-  async function swap2_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- GOMOKU | GUEST | EARLY NOTIF (1st) ---
+  async function gomoku_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -153,8 +153,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SWAP2 | GUEST | SECOND NOTIF (2nd / Ping) ---
-  async function swap2_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- GOMOKU | GUEST | SECOND NOTIF (2nd / Ping) ---
+  async function gomoku_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -168,11 +168,11 @@ export function createTableNotifiers({
   }
 
   ////////////////////////////////////////////////////////////////////////////////////////////////////
-  // 3. SOOSYRV-8 & TARAGUCHI (gameType 22, 23)
+  // 3. RENJU (gameType 22, 23, 21)
   ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  // --- SOOSYRV & TARAGUCHI | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
-  async function soosyrv_taraguchi_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- RENJU | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
+  async function renju_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -185,8 +185,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SOOSYRV & TARAGUCHI | NOT GUEST (Registered) | SECOND NOTIF (2nd / Ping) ---
-  async function soosyrv_taraguchi_registered_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- RENJU | NOT GUEST (Registered) | SECOND NOTIF (2nd / Ping) ---
+  async function renju_registered_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -199,8 +199,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SOOSYRV & TARAGUCHI | GUEST | EARLY NOTIF (1st) ---
-  async function soosyrv_taraguchi_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- RENJU | GUEST | EARLY NOTIF (1st) ---
+  async function renju_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -213,8 +213,8 @@ export function createTableNotifiers({
     });
   }
 
-  // --- SOOSYRV & TARAGUCHI | GUEST | SECOND NOTIF (2nd / Ping) ---
-  async function soosyrv_taraguchi_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+  // --- RENJU | GUEST | SECOND NOTIF (2nd / Ping) ---
+  async function renju_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -327,15 +327,15 @@ export function createTableNotifiers({
     klasika_guest_early,
     klasika_guest_second,
 
-    swap2_registered_early,
-    swap2_registered_second,
-    swap2_guest_early,
-    swap2_guest_second,
+    gomoku_registered_early,
+    gomoku_registered_second,
+    gomoku_guest_early,
+    gomoku_guest_second,
 
-    soosyrv_taraguchi_registered_early,
-    soosyrv_taraguchi_registered_second,
-    soosyrv_taraguchi_guest_early,
-    soosyrv_taraguchi_guest_second,
+    renju_registered_early,
+    renju_registered_second,
+    renju_guest_early,
+    renju_guest_second,
 
     teaching_registered_early,
     teaching_registered_second,
