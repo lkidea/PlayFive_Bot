@@ -64,9 +64,9 @@ const CONFIG = {
     .sort((a, b) => a - b),
 
   // Number of seconds the online player count must stay >= first threshold before sending the initial ping (avoids quick join/leave spam)
-  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 120) * 1000, //když dám moc velký, lidi začnou zakládat stoly dřív, než se to zapne
+  crowdStartDelayMs: Number(process.env.CROWD_START_DELAY_SECONDS || 240) * 1000, //když dám moc velký, lidi začnou zakládat stoly dřív, než se to zapne
   // Number of seconds the online player count must stay < first threshold before ending crowd mode & posting the peak summary
-  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 300) * 1000,
+  crowdEndGraceMs: Number(process.env.CROWD_END_GRACE_SECONDS || 500) * 1000,
   
   
   ignoredNicks: new Set(
