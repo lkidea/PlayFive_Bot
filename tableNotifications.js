@@ -70,7 +70,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0xffff4d,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -84,7 +84,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
+          color: 0xffff00,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -93,12 +93,13 @@ export function createTableNotifiers({
 
   // --- KLASIKA | GUEST | EARLY NOTIF (1st) ---
   async function klasika_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return skip;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0xffff4d,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -107,12 +108,13 @@ export function createTableNotifiers({
 
   // --- KLASIKA | GUEST | SECOND NOTIF (2nd / Ping) ---
   async function klasika_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return skip;
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
         {
           title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
+          color: 0xffff00,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -130,7 +132,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0x3c29ff,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -158,7 +160,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0x3c29ff,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -190,7 +192,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0xffff4d,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -204,7 +206,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
+          color: 0xffff00,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -213,12 +215,13 @@ export function createTableNotifiers({
 
   // --- RENJU | GUEST | EARLY NOTIF (1st) ---
   async function renju_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return skip;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0xffff4d,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -227,12 +230,13 @@ export function createTableNotifiers({
 
   // --- RENJU | GUEST | SECOND NOTIF (2nd / Ping) ---
   async function renju_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return skip;
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
         {
           title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
+          color: 0xffff00,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -245,13 +249,14 @@ export function createTableNotifiers({
 
   // --- TEACHING | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
   async function teaching_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return silent;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
         {
-          title: 'Somebody is waiting!',
-          color: 0x1500E5,
-          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+          title: 'Somebody is teaching!',
+          color: 0x00e30b,
+          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
     });
@@ -263,9 +268,9 @@ export function createTableNotifiers({
       roleId: CONFIG.tablePingRoleId,
       embeds: [
         {
-          title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
-          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+          title: 'Somebody is teaching!',
+          color: 0x00e30b,
+          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
     });
@@ -273,13 +278,14 @@ export function createTableNotifiers({
 
   // --- TEACHING | GUEST | EARLY NOTIF (1st) ---
   async function teaching_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return silent;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
         {
-          title: 'Somebody is waiting!',
-          color: 0x1500E5,
-          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+          title: 'Somebody is teaching!',
+          color: 0x00e30b,
+          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
     });
@@ -291,9 +297,9 @@ export function createTableNotifiers({
       roleId: CONFIG.tablePingRoleId,
       embeds: [
         {
-          title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
-          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+          title: 'Somebody is teaching!',
+          color: 0x00e30b,
+          description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
     });
@@ -309,7 +315,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x1500E5,
+          color: 0xf200f2,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -322,7 +328,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting desperately!',
-          color: 0x0C0087,
+          color: 0xf200f2,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
