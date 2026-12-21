@@ -389,8 +389,89 @@ export function createTableNotifiers({
     return handler(vars);
   }
 
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+  // CHAT REQUEST NOTIFICATION
+  /*
+  The 'silent' / 'skip' return values only apply to the 16 table-waiting handlers.
+  If you ever want to temporarily mute notifyChatTrigger, notifyCrowdThreshold, or notifyCrowdEnded
+  just put return false;
+  at the top of that function—crowd mode will still quietly pause table alerts
+  while Herna is busy without posting to Discord.
+  */
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  async function notifyChatTrigger(nick, text) {
+    const hernaLink = `${state.activeOrigin}/cz/herna`;
+    const pragueTime = new Date().toLocaleTimeString('cs-CZ', {
+      timeZone: 'Europe/Prague',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const safeNick = escapeDiscordMd(nick);
+    const safeText = escapeDiscordMd(text.slice(0, 500));
+
+    console.log(`[ALERT:CHAT] ${nick}: ${text}`);
+    return sendDiscordWebhook(CONFIG.webhookChat, {
+      roleId: CONFIG.chatPingRoleId,
+      embeds: [
+        {
+          //pragueTime
+          title: 'Somebody wants you to wake up!',
+          description: `- **WHO:**⠀ ${safeNick}\n- **MESSAGE:**⠀ ${safeText}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+          color: 0xE50000,
+        },
+      ],
+    });
+  }
+
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+  // CROWD NOTIFICATIONS (Threshold reached & PlayFive quiet again)
+  ////////////////////////////////////////////////////////////////////////////////////////////////////
+
+  async function notifyCrowdThreshold(threshold, currentCount) {
+    const hernaLink = `${state.activeOrigin}/cz/herna`;
+
+    console.log(
+      `[ALERT:CROWD:UP] Threshold ${threshold}+ reached (${currentCount} active players online).`
+    );
+
+    return sendDiscordWebhook(CONFIG.webhookCrowd, {
+      roleId: CONFIG.crowdPingRoleId,
+      embeds: [
+        {
+          color: 0xFFFFFE,
+          description: `# ${threshold} or more players online!\n⠀\nThere are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
+        },
+      ],
+    });
+  }
+
+  async function notifyCrowdEnded(peakOnline, currentCount) {
+    const hernaLink = `${state.activeOrigin}/cz/herna`;
+    const minThreshold = CONFIG.crowdThresholds[0];
+
+    console.log(
+      `[ALERT:CROWD:END] Dropped below ${minThreshold} (${currentCount} online). Peak reached: ${peakOnline}.`
+    );
+
+    return sendDiscordWebhook(CONFIG.webhookCrowd, {
+      roleId: '', // No ping when activity dies down
+      embeds: [
+        {
+          color: 1,
+          // currentCount
+          description: `# PlayFive is quiet again!\n⠀\nOnline players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n**MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
+        },
+      ],
+    });
+  }
+
   return {
+    notifyChatTrigger,
     notifyEarlyWaitingTable,
     notifyWaitingTable,
+    notifyCrowdThreshold,
+    notifyCrowdEnded,
   };
 }
