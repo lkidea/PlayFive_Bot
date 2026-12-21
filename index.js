@@ -329,7 +329,7 @@ async function notifyCrowdThreshold(threshold, currentCount) {
     roleId: CONFIG.crowdPingRoleId,
     embeds: [
       {
-        color: 0xFFFFFF,
+        color: 0xFFFFFE,
         description: `# ${threshold} or more players online!\n⠀\nThere are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
       },
     ],
