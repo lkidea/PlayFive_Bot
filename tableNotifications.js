@@ -8,6 +8,18 @@
 // - In a SECOND handler:
 //     return false;  -> skips the 2nd notif (and won't count toward brute cooldown)
 // ============================================================================
+/*
+// Skip ONLY early (Stage 2 still fires; cooldown only starts if Stage 2 sends):
+return 'silent';
+
+// Skip BOTH early and Stage 2 (cleanly, with no [WARN] log in Render):
+return 'skip';
+
+// Skip ONLY Stage 2 (put this inside the _second handler):
+return 'skip'; // or return false; (both work because Stage 2 checks `sent === true`)
+*/
+
+
 
 export function createTableNotifiers({
   CONFIG,
