@@ -1,6 +1,7 @@
 import http from 'node:http';
 import WebSocket from 'ws';
 import { XMLParser } from 'fast-xml-parser';
+import { createTableNotifiers } from './tableNotifications.js';
 
 // ============================================================================
 // Configuration (Set via Render Environment Variables)
@@ -309,56 +310,13 @@ async function notifyChatTrigger(nick, text) {
   });
 }
 
-async function notifyEarlyWaitingTable(table, waitedSeconds) {
-  const hernaLink = `${state.activeOrigin}/cz/herna`;
-  const ratedLabel = table.isRated ? '🔴 Rated 🔴' : '🟢 Friendly 🟢';
+const { notifyEarlyWaitingTable, notifyWaitingTable } = createTableNotifiers({
+  CONFIG,
+  state,
+  sendDiscordWebhook,
+  escapeDiscordMd,
+});
 
-  console.log(
-    `[ALERT:TABLE:FIRST] #${table.id} | ${table.soloNick} | ${table.gamestyle} | ${table.timeControl} | ${ratedLabel} (${waitedSeconds}s)`
-  );
-
-  return sendDiscordWebhook(CONFIG.webhookTableEarly, {
-    roleId: CONFIG.tableEarlyPingRoleId, // Empty by default -> no ping
-    embeds: [
-      {
-        title: 'Somebody is waiting!',
-        color: 0x1500E5,
-        description: `- **WHO:**⠀ ${escapeDiscordMd(table.soloNick)}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
-      },
-    ],
-  });
-}
-
-async function notifyWaitingTable(table, waitedSeconds) {
-  const hernaLink = `${state.activeOrigin}/cz/herna`;
-  const waitedMin = Math.floor(waitedSeconds / 60);
-  const ratedLabel = table.isRated ? '🔴 Rated 🔴' : '🟢 Friendly 🟢';
-  const color = table.isRated ? 0xe74c3c : 0x2ecc71;
-
-  console.log(
-    `[ALERT:TABLE:PING] #${table.id} | ${table.soloNick} | ${table.gamestyle} | ${table.timeControl} | ${ratedLabel} (${waitedSeconds}s)`
-  );
-
-  return sendDiscordWebhook(CONFIG.webhookTable, {
-    roleId: CONFIG.tablePingRoleId,
-    embeds: [
-      {
-        title: 'Somebody is waiting desperately!',
-        // ${table.id}
-        color: 0x0C0087,
-        description: `- **WHO:**⠀ ${escapeDiscordMd(table.soloNick)}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
-        /*fields: [
-          { name: 'Nick: ', value: `****`, inline: true },
-          { name: 'Game Type: ', value: , inline: true },
-          { name: 'Time + Fischer: ', value: , inline: false },
-          { name: 'Mode: ', value: , inline: true },
-          //${waitedMin}
-          { name: '', value: `[Join Gameroom]()`, inline: true },
-        ],*/
-      },
-    ],
-  });
-}
 
 async function notifyCrowdThreshold(threshold, currentCount) {
   const hernaLink = `${state.activeOrigin}/cz/herna`;
@@ -853,6 +811,7 @@ async function evaluateWaitingTables() {
         entry = {
           firstSeen: now,
           firstNotifiedAt: null, // null = not sent yet, >0 = sent timestamp, -1 = permanently skipped for this sit
+          earlySent: false,
           pingNotified: false,
           suppressedLogged: false,
           table: snapshot,
@@ -893,19 +852,26 @@ async function evaluateWaitingTables() {
           continue;
         }
 
-        // 1c. Send first (non-ping) notification; only start cooldown + ping timer if Discord accepted it
-        const sent = await notifyEarlyWaitingTable(entry.table, Math.floor(waitedMs / 1000));
+        // 1c. end first notification; only start cooldown if Discord actually received a message
+        const result = await notifyEarlyWaitingTable(entry.table, Math.floor(waitedMs / 1000));
         if (state.status !== 'ONLINE') return;
 
-        if (sent) {
+        if (result === true) {
           const sentAt = Date.now();
           rec.lastFirstAlertAt = sentAt;
           entry.firstNotifiedAt = sentAt;
+          entry.earlySent = true;
+        } else if (result === 'silent') {
+          // Intentionally silent early stage: let Stage 2 run later without starting cooldown yet
+          entry.firstNotifiedAt = Date.now();
+          entry.earlySent = false;
         } else {
           entry.firstNotifiedAt = -1;
-          console.warn(
-            `[TABLE] First alert for ${soloNick} (#${table.id}) failed to deliver; ping alert skipped for this sit.`
-          );
+          if (result !== 'skip') {
+            console.warn(
+              `[TABLE] First alert for ${soloNick} (#${table.id}) failed to deliver; ping alert skipped for this sit.`
+            );
+          }
         }
         continue;
       }
@@ -926,6 +892,15 @@ async function evaluateWaitingTables() {
           continue;
         }
 
+        // If Stage 1 was silent, check that another table didn't trigger cooldown in the meantime
+        if (!entry.earlySent && now - rec.lastFirstAlertAt < CONFIG.tableUserCooldownMs) {
+          entry.pingNotified = true;
+          console.log(
+            `[TABLE] Ping alert for ${soloNick} (#${table.id}) suppressed by per-user cooldown.`
+          );
+          continue;
+        }
+
         // Brute cooldown trigger: instead of sending a 3rd ping alert within cooldown * 4
         rec.recentPingAlerts = rec.recentPingAlerts.filter((ts) => now - ts <= bruteWindowMs);
 
@@ -943,8 +918,13 @@ async function evaluateWaitingTables() {
         const sent = await notifyWaitingTable(entry.table, Math.floor(waitedMs / 1000));
         if (state.status !== 'ONLINE') return;
 
-        if (sent) {
-          rec.recentPingAlerts.push(Date.now());
+        if (sent === true) {
+          const sentAt = Date.now();
+          rec.recentPingAlerts.push(sentAt);
+          // Start the per-user cooldown now if Stage 1 was silent
+          if (!entry.earlySent) {
+            rec.lastFirstAlertAt = sentAt;
+          }
         }
       }
     }
