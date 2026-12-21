@@ -132,7 +132,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x4e3dff,
+          color: 0x5a4aff,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
@@ -160,7 +160,7 @@ export function createTableNotifiers({
       embeds: [
         {
           title: 'Somebody is waiting!',
-          color: 0x4e3dff,
+          color: 0x5a4aff,
           description: `- **WHO:**⠀ ${safeNick}\n- **GAME TYPE:**⠀ ${table.gamestyle}\n- **TIME+FISCHER:**⠀ ${table.timeControl}\n- **MODE:**⠀ ${ratedLabel}\n⠀\n-# [Join Gameroom](${hernaLink})`,
         },
       ],
