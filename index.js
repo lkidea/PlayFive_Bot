@@ -42,11 +42,12 @@ const CONFIG = {
   
 
   // Solo waiting table monitor settings
-  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 50) * 1000, // 40s -> first (non-ping) notice
+  earlyWaitThresholdMs: Number(process.env.EARLY_WAIT_THRESHOLD_SECONDS || 60) * 1000, // 60s -> first (non-ping) notice
   pingMessageTimeDelayIncrementMs:
     Number(process.env.PING_MESSAGE_TIME_DELAY_INCREMENT || 210) * 1000, // 210s after first notice -> ping notice
   tableUserCooldownMs: Number(process.env.TABLE_COOLDOWN_SECONDS || 900) * 1000, // 15m per nick (triggered by first notice)
   tableBruteCooldownMs: Number(process.env.TABLE_BRUTE_COOLDOWN_HOURS || 5) * 3600 * 1000, // 5h AFK cooldown (0 = disabled)
+  tableBruteWindowMultiplier: Number(process.env.TABLE_BRUTE_WINDOW_MULTIPLIER) || 4, // Rolling brute window = tableUserCooldownMs * this value
 
   // Online player crowd monitor settings
   // Optional separate webhook/role; falls back to your existing table webhook & ping role
@@ -285,77 +286,18 @@ async function sendDiscordWebhook(url, { content = '', embeds = [], roleId = '' 
 
 
 
-async function notifyChatTrigger(nick, text) {
-  const hernaLink = `${state.activeOrigin}/cz/herna`;
-  const pragueTime = new Date().toLocaleTimeString('cs-CZ', {
-    timeZone: 'Europe/Prague',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  const safeNick = escapeDiscordMd(nick);
-  const safeText = escapeDiscordMd(text.slice(0, 500));
-
-  console.log(`[ALERT:CHAT] ${nick}: ${text}`);
-  await sendDiscordWebhook(CONFIG.webhookChat, {
-    roleId: CONFIG.chatPingRoleId,
-    embeds: [
-      {
-        //pragueTime
-        title: 'Somebody wants you to wake up!',
-        description: `- **WHO:**⠀ ${safeNick}\n- **MESSAGE:**⠀ ${safeText}\n⠀\n-# [Join Gameroom](${hernaLink})`,
-        color: 0xE50000,
-      },
-    ],
-  });
-}
-
-const { notifyEarlyWaitingTable, notifyWaitingTable } = createTableNotifiers({
+const {
+  notifyChatTrigger,
+  notifyEarlyWaitingTable,
+  notifyWaitingTable,
+  notifyCrowdThreshold,
+  notifyCrowdEnded,
+} = createTableNotifiers({
   CONFIG,
   state,
   sendDiscordWebhook,
   escapeDiscordMd,
 });
-
-
-async function notifyCrowdThreshold(threshold, currentCount) {
-  const hernaLink = `${state.activeOrigin}/cz/herna`;
-
-  console.log(
-    `[ALERT:CROWD:UP] Threshold ${threshold}+ reached (${currentCount} active players online).`
-  );
-
-  return sendDiscordWebhook(CONFIG.webhookCrowd, {
-    roleId: CONFIG.crowdPingRoleId,
-    embeds: [
-      {
-        color: 0xFFFFFE,
-        description: `# ${threshold} or more players online!\n⠀\nThere are currently **${currentCount}** players on PlayFive!\nGo and check it out!\n \n> -# Table seat alerts are paused while Herna is busy.\n \n-# [Join Gameroom](${hernaLink})`,
-      },
-    ],
-  });
-}
-
-async function notifyCrowdEnded(peakOnline, currentCount) {
-  const hernaLink = `${state.activeOrigin}/cz/herna`;
-  const minThreshold = CONFIG.crowdThresholds[0];
-
-  console.log(
-    `[ALERT:CROWD:END] Dropped below ${minThreshold} (${currentCount} online). Peak reached: ${peakOnline}.`
-  );
-
-  return sendDiscordWebhook(CONFIG.webhookCrowd, {
-    roleId: '', // No ping when activity dies down
-    embeds: [
-      {
-        color: 1,
-        // currentCount
-        description: `# PlayFive is quiet again!\n⠀\nOnline players count dropped below ${minThreshold}.\n \n> -# Table seat tracking is now active again.\n \n**MAX PLAYERS ONLINE AT THE SAME TIME:**⠀ ${peakOnline}\n⠀\n-# [Join Gameroom](${hernaLink})`,
-      },
-    ],
-  });
-}
-
 
 // ============================================================================
 // Pure HTTP Login for Registered Account (Zero Browser)
@@ -777,7 +719,7 @@ async function evaluateWaitingTables() {
     }
 
     const now = Date.now();
-    const bruteWindowMs = CONFIG.tableUserCooldownMs * 4;
+    const bruteWindowMs = CONFIG.tableUserCooldownMs * CONFIG.tableBruteWindowMultiplier;
     const activeSoloKeys = new Set();
 
     const getNickRecord = (soloLower) => {
