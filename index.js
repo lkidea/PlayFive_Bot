@@ -75,7 +75,7 @@ const CONFIG = {
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean)
   ),
-  includeTeaching: (process.env.INCLUDE_TEACHING || 'false').toLowerCase() === 'true',
+  includeTeaching: (process.env.INCLUDE_TEACHING || 'true').toLowerCase() === 'true',
 
   // Backoff schedule (minutes) when Playfive is offline/shut down.
   // Default: 5m -> 15m -> 30m -> 60m. Set to "60" for strict 1-hour checks.
