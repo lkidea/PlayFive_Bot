@@ -736,9 +736,21 @@ async function evaluateWaitingTables() {
       if (!CONFIG.includeTeaching && table.gameType === 41) continue;
 
       const seated = [table.p1, table.p2].filter((n) => n.length > 0);
-      if (seated.length !== 1) continue; // Must be sitting alone
+      let soloNick = '';
 
-      const soloNick = seated[0];
+      if (table.gameType === 41) {
+        // Teaching mode: ignore solo waiting; only announce active DemoBoard sessions
+        if (seated.length !== 2) continue;
+        const demoIdx = seated.findIndex((n) => n.toLowerCase() === 'demoboard');
+        if (demoIdx === -1) continue;
+        soloNick = seated[demoIdx === 0 ? 1 : 0];
+        if (soloNick.toLowerCase() === 'demoboard') continue;
+      } else {
+        // Normal tables: must be sitting alone
+        if (seated.length !== 1) continue;
+        soloNick = seated[0];
+      }
+      
       if (isIgnoredNick(soloNick)) continue; // Ignore xobot & bot account
       if (state.nick && soloNick.toLowerCase() === state.nick.toLowerCase()) continue;
 
