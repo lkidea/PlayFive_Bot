@@ -93,7 +93,7 @@ export function createTableNotifiers({
 
   // --- KLASIKA | GUEST | EARLY NOTIF (1st) ---
   async function klasika_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return skip;
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -108,7 +108,7 @@ export function createTableNotifiers({
 
   // --- KLASIKA | GUEST | SECOND NOTIF (2nd / Ping) ---
   async function klasika_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return skip;
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -215,7 +215,7 @@ export function createTableNotifiers({
 
   // --- RENJU | GUEST | EARLY NOTIF (1st) ---
   async function renju_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return skip;
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -230,7 +230,7 @@ export function createTableNotifiers({
 
   // --- RENJU | GUEST | SECOND NOTIF (2nd / Ping) ---
   async function renju_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return skip;
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -249,7 +249,6 @@ export function createTableNotifiers({
 
   // --- TEACHING | NOT GUEST (Registered) | EARLY NOTIF (1st) ---
   async function teaching_registered_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return silent;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -264,6 +263,7 @@ export function createTableNotifiers({
 
   // --- TEACHING | NOT GUEST (Registered) | SECOND NOTIF (2nd / Ping) ---
   async function teaching_registered_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
@@ -278,7 +278,6 @@ export function createTableNotifiers({
 
   // --- TEACHING | GUEST | EARLY NOTIF (1st) ---
   async function teaching_guest_early({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
-    return silent;
     return sendDiscordWebhook(CONFIG.webhookTableEarly, {
       roleId: CONFIG.tableEarlyPingRoleId,
       embeds: [
@@ -293,6 +292,7 @@ export function createTableNotifiers({
 
   // --- TEACHING | GUEST | SECOND NOTIF (2nd / Ping) ---
   async function teaching_guest_second({ table, safeNick, ratedLabel, hernaLink, waitedSeconds, waitedMin }) {
+    return "skip";
     return sendDiscordWebhook(CONFIG.webhookTable, {
       roleId: CONFIG.tablePingRoleId,
       embeds: [
