@@ -553,6 +553,11 @@ function upsertTableFromFields(f) {
     gamestyle: GAME_TYPES[gameType] || `Typ ${gameType}`,
     isPrivate,
   });
+  if (gameType === 41) {
+    console.log(
+      `[DEBUG:TEACHING] cmd=${f[0]} #${id} | p1=${JSON.stringify(p1)} | p2=${JSON.stringify(p2)} | priv=${isPrivate} | includeTeaching=${CONFIG.includeTeaching}`
+    );
+  }
 }
 
 function setSeatOnTable(tableId, seatNum, nick) {
