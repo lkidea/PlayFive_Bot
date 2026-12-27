@@ -590,7 +590,7 @@ function removePlayerFromAllTables(nick) {
 
 function isIgnoredNick(nick) {
   const lower = nick.toLowerCase();
-  return CONFIG.ignoredNicks.has(lower) || lower.startsWith('xobot');
+  return CONFIG.ignoredNicks.has(lower) || lower.startsWith('xobot') || lower === 'demoboard';
 }
 
 function resetCrowdState() {
@@ -735,10 +735,12 @@ async function evaluateWaitingTables() {
       if (table.isPrivate) continue; // Ignore soukromý tables
       if (!CONFIG.includeTeaching && table.gameType === 41) continue;
 
-      const seated = [table.p1, table.p2].filter((n) => n.length > 0);
-      if (seated.length !== 1) continue; // Must be sitting alone
+      const seated = [table.p1, table.p2].filter(
+        (n) => n.length > 0 && n.toLowerCase() !== 'demoboard'
+      );
+      if (seated.length !== 1) continue; // Must be sitting alone (ignores DemoBoard)
 
-      const soloNick = seated[0];      
+      const soloNick = seated[0];    
       if (isIgnoredNick(soloNick)) continue; // Ignore xobot & bot account
       if (state.nick && soloNick.toLowerCase() === state.nick.toLowerCase()) continue;
 
